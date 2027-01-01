@@ -48,7 +48,7 @@
 | **Android অ্যাপ দিয়ে কলে অডিও ইনজেকশন** | Android 9/10+ সিকিউরিটির কারণে থার্ড-পার্টি অ্যাপকে সেলুলার কলের `VOICE_UPLINK`/`VOICE_DOWNLINK` অ্যাক্সেস দেয় না (রুট/কাস্টম ROM ছাড়া সম্ভব না)। |
 | **Render Free-তে Asterisk/SIP/RTP চালানো** | Render শুধু HTTP/HTTPS/WebSocket (TCP) দেয়, **UDP পোর্ট দেয় না** (SIP `5060` ও RTP `10000–20000` চলে UDP-তে)। তাছাড়া Free টিয়ার মাত্র **512 MB RAM, 0.1 CPU** এবং ১৫ মিনিট পর ঘুমিয়ে যায় (~৬০ সেকেন্ড cold start)। |
 | **Twilio / Vonage লোকাল BD নম্বর** | বাংলাদেশে তাদের কোনো self-serve লোকাল ইনবাউন্ড ভয়েস DID নম্বর নেই। |
-| **আনঅফিসিয়াল WhatsApp Web বট/স্ক্র্যাপার** | Meta-র TOS বিরোধী এবং অ্যাকাউন্ট স্থায়ীভাবে ব্যান হওয়ার ঝুঁকি থাকে। |
+| **আনঅফিসিয়াল WhatsApp Web বট / `rmyndharis/OpenWA` (Baileys)** | `OpenWA` (Baileys / `whatsapp-web.js`) লাইভ ভয়েস কলের অডিও স্ট্রিম সাপোর্ট করে **না** (শুধু `call.received` ডিটেক্ট ও auto-reject করতে পারে)। তাছাড়া Meta-র TOS বিরোধী হওয়ায় নম্বর **ব্যান/রেস্ট্রিক্ট** হওয়ার ঝুঁকি থাকে। |
 
 ### ✅ যা করব — হ্যাকাথন ৳০ তারবিহীন আর্কিটেকচার (এখন)
 1. **আসল বাটন ফোন কল (Session 1):**
@@ -204,21 +204,48 @@ flowchart LR
 
 ---
 
-## ৮. লাইভ অপারেশনস ড্যাশবোর্ড (হ্যাকাথন UI)
+## ৮. হ্যাকাথন-উইনিং ফিচার প্রায়োরিটি (জাজদের ইমপ্রেস করার লিস্ট)
 
-প্রতিটি কল/সেশন স্বাধীন কার্ড হিসেবে দেখাবে:
-- সেশন ID ও **কল চ্যানেল** (`Feature Phone`, `Smartphone Web`, `WhatsApp`)
-- **মাস্কড Caller ID** (যেমন `+88017****1234` — প্রাইভেসির জন্য পুরো নম্বর লুকানো)
-- **শনাক্তকৃত ভাষা/উপভাষা** (`বাংলা`, `চাটগাঁইয়া`, `English`)
-- **লাইভ ট্রান্সক্রিপ্ট** ও **AI-এর উত্তর**
-- **ট্রিজে রিস্ক লেভেল** (`Level 1` / `Level 2` / `Level 3`)
-- **কলের সময়কাল (Duration)**
-- **এস্কেলেশন / ডাক্তার হ্যান্ডঅফ / ইমার্জেন্সি অ্যালার্ট স্ট্যাটাস**
-- **কল হিস্ট্রি ও সেশন ডিটেইলস** (সকল চ্যানেল একসাথে)
+### Must-Have কোর ফিচার (১০০% লাইভ কাজ করবে)
+1. **আসল বাটন ফোন কল → AI** (জিরো ইন্টারনেট ইউজার সাইডে — Wireless ADB + Bluetooth HFP)
+2. **প্রমিত বাংলা (`bn`) ও চাটগাঁইয়া (`ctg`)** বোঝা ও সেই ভাষাতেই নিরাপদ উত্তর (Phase 1A → Phase 1B)
+3. **৩-লেভেল ট্রিজে + লাল ইমার্জেন্সি অ্যালার্ট** (LLM-এর আগে Rule-Based Red-Flag চেকার + `999`/`16263`)
+4. **জিরো-হ্যালুসিনেশন সেফটি গার্ড** (ওষুধ/ডোজ জিজ্ঞেস করলে ভদ্রভাবে অস্বীকার + লগ)
+
+### High-Impact "WOW" ফিচার (বানাতে সহজ, মার্ক বেশি!)
+5. **কলের শেষে অটো "Doctor Handoff Summary"** (বাংলা + ইংরেজি: লক্ষণ, সময়কাল, রিস্ক গ্রুপ, ট্রিজে লেভেল, নেক্সট স্টেপ — ডাক্তার ৫ সেকেন্ডে বুঝে যাবেন)
+6. **কনফিডেন্স চেক ও ক্ল্যারিফিকেশন** (নয়েজ/কঠিন চাটগাঁইয়ায় *"আপনি কি জ্বরের কথা বলছেন?"* জিজ্ঞেস করা)
+7. **প্রাইভেসি-ফার্স্ট মাস্কিং** (`+88017****1234`) + কলের শুরুতে শর্ট কনসেন্ট
+8. **কল-পরবর্তী অ্যাকশনেবল SMS/WhatsApp প্রি-ভিউ কার্ড** (কোনো পেইড SMS API ছাড়াই ড্যাশবোর্ডে দেখানো)
+9. **আর্কিটেকচার ও কমপ্লায়েন্স স্বচ্ছতা** (BTRC আইন, `OpenWA` কেন নয়, Meta ≥2,000 টিয়ার, `999`/`16263` API নেই)
+
+### যা এখনই বানাব না (সময় নষ্ট এড়াতে)
+- লগইন/সাইনআপ/পেমেন্ট · হাসপাতাল বুকিং/ই-কমার্স · ডেমোর আগে বড় মডেল ফাইন-টিউনিং · আনঅফিসিয়াল WhatsApp/SIM-box হ্যাক
 
 ---
 
-## ৯. প্রস্তাবিত রিপোজিটরি ফোল্ডার স্ট্রাকচার
+## ৯. ফ্রন্টএন্ড ডিজাইন — জাজদের স্ক্রিনে কী দেখাবো?
+
+আমাদের ফ্রন্টএন্ডে **১টি সাধারণ ও পরিষ্কার ওয়েব অ্যাপে ৩টি পেজ/ভিউ** থাকবে (ফ্রি হোস্টিং: **Render Static Site / Vercel**, অথবা FastAPI থেকে সরাসরি serve — **0 MB অতিরিক্ত ব্যাকএন্ড RAM**):
+
+### ভিউ ১: Live Operations Dashboard (`/`) — **জাজদের দেখানোর মূল স্ক্রিন**
+- **উপরে KPI বার (৪টি কার্ড):** `Active Calls` · `Total Sessions Today` · `Emergency Alerts` · `Avg Response Latency`
+- **লাইভ কল কার্ড গ্রিড (মাল্টি-সেশন পাশাপাশি):**
+  - প্রতিটি কার্ডে: **চ্যানেল ব্যাজ** (`Feature Phone GSM` / `Smartphone Web` / `WhatsApp`) · **মাস্কড Caller ID** (`+88017****1234`) · **শনাক্তকৃত ভাষা ব্যাজ** (`BN` / `CTG` / `EN`) · **কলের সময়কাল** · **লাইভ ট্রান্সক্রিপ্ট বাবল (কলার + AI)** · **ট্রিজে ব্যাজ** (`Level 1 সবুজ` / `Level 2 হলুদ` / `Level 3 লাল`)
+- **লাল ইমার্জেন্সি অ্যালার্ট ব্যানার (Level 3 এলেই):** ফ্ল্যাশিং কার্ড + হালকা অ্যালার্ম + `999` / `16263` অ্যাডভাইজরি + `"Mark Escalated / Doctor Callback"` বাটন
+- **ডান পাশে / নিচে "Doctor Handoff Summary" প্যানেল:** কল শেষ হলেই স্বয়ংক্রিয়ভাবে তৈরি হওয়া সংক্ষিপ্ত ক্লিনিক্যাল নোট + SMS প্রি-ভিউ কার্ড
+
+### ভিউ ২: Web Voice Call Page (`/call`) — **২য় বিচারকের লাইভ কলের জন্য**
+- মোবাইল-ফ্রেন্ডলি ১টি পরিষ্কার স্ক্রিন: বড় **Start Call** বাটন, ভাষা সিলেক্টর (`বাংলা` / `চাটগাঁইয়া` / `English`), লাইভ মাইক পালস, রিয়েল-টাইম সাবটাইটেল (ট্রান্সক্রিপ্ট), এবং ট্রিজে কার্ড।
+- বিচারক নিজের স্মার্টফোনে লিংক খুলেই **Session 2** হিসেবে আসল বাটন ফোনের সাথে **একই সময়ে** কথা বলতে পারবেন!
+
+### ভিউ ৩: Call History & Safety Audit (`/history`) — **ট্রাস্ট ও প্রুফ ভিউ**
+- আগের সব কলের টেবিল (ফিল্টার: চ্যানেল, ভাষা `BN`/`CTG`/`EN`, ট্রিজে লেভেল)।
+- ক্লিক করলে পুরো ট্রান্সক্রিপ্ট, **Handoff Summary**, এবং **Safety Guard Audit Log** (যেমন: *`"Blocked unsafe antibiotic dosage request"`* — জাজদের কাছে হেলথকেয়ার সেফটির বড় প্রমাণ!)।
+
+---
+
+## ১০. প্রস্তাবিত রিপোজিটরি ফোল্ডার স্ট্রাকচার
 
 ```text
 HelloDakter/
@@ -247,7 +274,7 @@ HelloDakter/
 
 ---
 
-## ১০. হ্যাকাথন লাইভ ডেমো স্ক্রিপ্ট (বিচারকদের সামনে)
+## ১১. হ্যাকাথন লাইভ ডেমো স্ক্রিপ্ট (বিচারকদের সামনে)
 
 1. **প্রস্তুতি (ডেমোর ২ মিনিট আগে):** Render Free সার্ভিসকে পিং করে জাগিয়ে রাখা (১৫ min sleep এড়াতে); Android ফোন Bluetooth + Phone Link + Wireless ADB + Auto-Answer অন; VB-Cable রেডি।
 2. **ডেমো ১ — আসল বাটন ফোন (চাটগাঁইয়া):**
@@ -261,7 +288,7 @@ HelloDakter/
 
 ---
 
-## ১১. ধাপে ধাপে বাস্তবায়ন রোডম্যাপ
+## ১২. ধাপে ধাপে বাস্তবায়ন রোডম্যাপ
 
 ### Phase 0 — তারবিহীন ফোন হার্ডওয়্যার যাচাই (দিন ১) *(কোনো কোড না)*
 - [ ] Windows 11 **Phone Link + Bluetooth**-এ Android ফোন পেয়ার করে বাটন ফোন থেকে রিয়েল কল টেস্ট
@@ -298,7 +325,7 @@ HelloDakter/
 
 ---
 
-## ১২. রিস্ক রেজিস্টার (ঝুঁকি ও সমাধান)
+## ১৩. রিস্ক রেজিস্টার (ঝুঁকি ও সমাধান)
 
 | # | ঝুঁকি | গুরুত্ব | সমাধান / ব্যাকআপ |
 |---|---|---|---|
@@ -315,7 +342,7 @@ HelloDakter/
 
 ---
 
-## ১৩. টিমের পরের immediate কাজ (এখনই শুরু করার মতো)
+## ১৪. টিমের পরের immediate কাজ (এখনই শুরু করার মতো)
 
 1. **Phone Link + Bluetooth** দিয়ে Android ফোন ল্যাপটপে পেয়ার করে বাটন ফোন থেকে ১টি আসল কল টেস্ট করুন।
 2. **VB-Cable** ইনস্টল করুন।
@@ -324,12 +351,12 @@ HelloDakter/
 
 ---
 
-## ১৪. রেফারেন্স সোর্স ও যাচাইকৃত লিংক
+## ১৫. রেফারেন্স সোর্স ও যাচাইকৃত লিংক
 
 - **TinyASR (Telegram):** [GitHub](https://github.com/dkaraush/tinyasr) · [Hugging Face](https://huggingface.co/TelegramMessenger/TinyASR)
 - **Meta MMS (Chittagonian):** [`facebook/mms-tts-ctg`](https://huggingface.co/facebook/mms-tts-ctg) · [`facebook/mms-1b-all`](https://huggingface.co/facebook/mms-1b-all)
 - **Regional Bangla ASR:** [`bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium`](https://huggingface.co/bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium) · [`AsifZaman1912/ChatgaiyyaBench`](https://huggingface.co/datasets/AsifZaman1912/ChatgaiyyaBench) · [Mendeley Chittagonian Corpus](https://data.mendeley.com)
 - **Piper TTS:** [PiperHub](https://piperhub.org)
-- **Meta WhatsApp Business Calling API:** [Meta Developers](https://developers.facebook.com)
+- **Meta WhatsApp Business Calling API:** [Meta Developers](https://developers.facebook.com) *(Note: [`rmyndharis/OpenWA`](https://github.com/rmyndharis/OpenWA) evaluated & rejected — no live call audio, ban risk)*
 - **Render Limitations:** [Render Docs](https://render.com)
 - **Bangladesh Telecom / Emergency:** [BTRC](https://www.btrc.gov.bd) · [DGHS 16263](https://dghs.gov.bd) · [BTCL](https://www.btcl.gov.bd) · [Link3](https://www.link3.net) · [Amber IT](https://www.amberit.com.bd)
