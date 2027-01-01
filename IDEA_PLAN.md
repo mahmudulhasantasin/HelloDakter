@@ -1,0 +1,317 @@
+# HelloDakter (ShasthoBondhu AI) — বিস্তারিত আইডিয়া ও বাস্তবায়ন প্ল্যান
+
+> **সর্বোচ্চ লক্ষ্য:** একটি হেলথকেয়ার AI ট্রিজে অ্যাসিস্ট্যান্ট — একাধিক কমিউনিকেশন চ্যানেল — বাংলা, চাটগাঁইয়া ও ইংরেজি ভাষায় সবার জন্য অ্যাক্সেসিবল।
+>
+> **বর্তমান টার্গেট:** **৳০ (১০০% ফ্রি) তারবিহীন হ্যাকাথন প্রোটোটাইপ** + ভবিষ্যতের জন্য **BTRC-সম্মত প্রোডাকশন স্কেল-আপ আর্কিটেকচার**।
+>
+> **গুরুত্বপূর্ণ নোট:** এটি **ডাক্তার নয়**, একটি **AI Healthcare Triage & Guidance Assistant**। কোনো রোগ নির্ণয়, ওষুধের নাম বা ডোজ প্রেসক্রাইব করবে না।
+
+---
+
+## ১. প্রজেক্ট পরিচিতি ও ভিশন
+
+গ্রামীণ ও শহরের মানুষের কাছে প্রাথমিক স্বাস্থ্যসেবা পরামর্শ পৌঁছে দেওয়ার জন্য **HelloDakter** (প্রজেক্ট নাম: *HelloDakter / ShasthoBondhu AI*) তৈরি করা হচ্ছে।
+
+### কেন এই প্রজেক্ট আলাদা?
+- **সবার জন্য অ্যাক্সেসিবিলিটি:** গ্রামের মানুষ সাধারণ বাটন/ফিচার ফোন থেকে কথা বলতে পারবেন; শহরের মানুষ স্মার্টফোন, Web Voice বা WhatsApp থেকে একই AI-এর সাথে কথা বলতে পারবেন।
+- **আঞ্চলিক ভাষা (Chittagonian):** শুধু প্রমিত বাংলা বা ইংরেজি নয়—স্থানীয় **চাটগাঁইয়া উপভাষা** বুঝে সাহায্য করার চেষ্টা করবে।
+- **একটি ইউনিফাইড AI ব্রেন ও ড্যাশবোর্ড:** কল যেখান থেকেই আসুক (বাটন ফোন, স্মার্টফোন, ওয়েব, হোয়াটসঅ্যাপ), সবগুলো সেশন আলাদাভাবে ট্র্যাক হবে এবং একই **Live Operations Dashboard**-এ দেখাবে।
+
+---
+
+## ২. আমাদের বর্তমান রিসোর্স ও সীমাবদ্ধতা (হ্যাকাথন ৳০ বাজেট)
+
+### যা আমাদের হাতে আছে (যাচাইকৃত)
+- **ল্যাপটপ:** Windows 11, **`Intel(R) Wireless Bluetooth(R)` (OK ✅)**, `Python 3.14.4` *(ML/অডিও লাইব্রেরির হুইল না মিললে আলাদা Python 3.11/3.12 venv ব্যবহার করা হবে)*
+- **ফোন:** ১টি Android স্মার্টফোন + ১টি সাধারণ বাটন/ফিচার ফোন
+- **সিম:** Grameenphone, Robi, Banglalink, Teletalk
+- **সফটওয়্যার দক্ষতা:** Python, FastAPI, Small LLMs, AI Agents, RAG, ML
+- **ফ্রি হোস্টিং টার্গেট:** Render Free (Dashboard ও FastAPI ব্যাকএন্ডের জন্য)
+
+### যা আমাদের কাছে **নেই** (এবং কিনব না)
+- ❌ কোনো 3.5mm অডিও ক্যাবল / TRRS স্প্লিটার নেই
+- ❌ কোনো USB GSM Modem / GoIP / SIM Gateway নেই
+- ❌ কোনো পেইড SIP ট্রাঙ্ক বা পেইড API ক্রেডিট নেই
+- ❌ `adb` এখনো ইনস্টল করা নেই *(পরে Google-এর ফ্রি Platform Tools থেকে নিয়ে **Wireless ADB** ব্যবহার করা হবে)*
+- ❌ Virtual Audio Cable এখনো ইনস্টল করা নেই *(ফ্রি **VB-Cable** ব্যবহার করা হবে)*
+
+---
+
+## ৩. টেলিফোনি সিদ্ধান্ত — কী করব এবং কী **করব না**
+
+### যা ভুলেও করব না (কারণসহ)
+
+| অ্যাপ্রোচ | কেন বাদ দেওয়া হলো |
+|---|---|
+| **GoIP / SIM Box / USB GSM Modem** | বাংলাদেশে **BTRC ও NTMC-র আইনে অনুমোদনহীন GSM gateway/SIM box অবৈধ**। ব্যক্তিগত NID-এর সিম লাগালে সিম ব্লক, জরিমানা (৳১০,০০০/সিম অপারেটরের ওপর) ও ফৌজদারি মামলার ঝুঁকি থাকে। দামও অনেক বেশি (GoIP-1 ~৳৮,০০০–১২,০০০)। |
+| **Android অ্যাপ দিয়ে কলে অডিও ইনজেকশন** | Android 9/10+ সিকিউরিটির কারণে থার্ড-পার্টি অ্যাপকে সেলুলার কলের `VOICE_UPLINK`/`VOICE_DOWNLINK` অ্যাক্সেস দেয় না (রুট/কাস্টম ROM ছাড়া সম্ভব না)। |
+| **Render Free-তে Asterisk/SIP/RTP চালানো** | Render শুধু HTTP/HTTPS/WebSocket (TCP) দেয়, **UDP পোর্ট দেয় না** (SIP `5060` ও RTP `10000–20000` চলে UDP-তে)। তাছাড়া Free টিয়ার মাত্র **512 MB RAM, 0.1 CPU** এবং ১৫ মিনিট পর ঘুমিয়ে যায় (~৬০ সেকেন্ড cold start)। |
+| **Twilio / Vonage লোকাল BD নম্বর** | বাংলাদেশে তাদের কোনো self-serve লোকাল ইনবাউন্ড ভয়েস DID নম্বর নেই। |
+| **আনঅফিসিয়াল WhatsApp Web বট/স্ক্র্যাপার** | Meta-র TOS বিরোধী এবং অ্যাকাউন্ট স্থায়ীভাবে ব্যান হওয়ার ঝুঁকি থাকে। |
+
+### ✅ যা করব — হ্যাকাথন ৳০ তারবিহীন আর্কিটেকচার (এখন)
+1. **আসল বাটন ফোন কল (Session 1):**
+   - বিচারক সাধারণ বাটন ফোন থেকে আমাদের **Android ফোনের সিমে** কল দেবেন।
+   - Android ফোন **১–২ সেকেন্ডে Auto-Answer** করবে (বিল্ট-ইন সেটিং বা ফ্রি **MacroDroid**)।
+   - **অডিও ব্রিজ (তারবিহীন, ৳০):** Windows 11 **Phone Link + Bluetooth HFP (`Hands-Free AG Audio`)** + ফ্রি **VB-Cable** → ল্যাপটপের ছোট Python স্ক্রিপ্ট কলারের কথা পড়বে এবং AI-এর কথা ফোনের মাইকে পাঠাবে।
+   - **কল স্টেট ও আসল Caller ID (তারবিহীন, ৳০):** Android 11+ **Wireless Debugging (Wi-Fi ADB)** দিয়ে `adb shell dumpsys telephony.registry` পড়ে `RINGING` / `OFFHOOK` / `IDLE` এবং কলারের আসল নম্বর ধরা হবে।
+   - **জরুরি ব্যাকআপ (যদি ডেমো রুমে Bluetooth ড্রপ করে):** Android Speakerphone অন রেখে ল্যাপটপের মাইক/স্পিকারের পাশে রাখা (শুধু শেষ ভরসা)। *(আর যদি পরে কখনও ~৳২৫০–৪০০ দিয়ে TRRS স্প্লিটার কেনা যায়, তবে তারযুক্ত ব্রিজ Bluetooth-এর চেয়েও স্থির।)*
+2. **একই সময়ে ২য় কল (Session 2 — স্মার্টফোন ব্রাউজার):**
+   - আরেকজন বিচারক স্মার্টফোন ব্রাউজারে আমাদের **Render-এর পাবলিক Web Voice লিংক** খুলে বাংলা/ইংরেজিতে কথা বলবেন → একই AI ইঞ্জিনে আলাদা সেশন চলবে!
+3. **WhatsApp ফ্রি ডেমো (Session 3 — অফিসিয়াল Meta Cloud API):**
+   - অফিসিয়াল Meta Developer Test Number দিয়ে **WhatsApp Text + Voice Note** → Webhook → Render FastAPI → একই AI ট্রিজে ইঞ্জিনে সেশন ৩ হিসেবে ড্যাশবোর্ডে আসবে।
+   - **বিচারকদের প্রতি সততা:** Meta-র প্রোডাকশন **WhatsApp Business Calling API** বাংলাদেশে চলে এবং ইনবাউন্ড কল ১০০% ফ্রি হলেও চালু করতে **WABA-তে দিনে ≥২,০০০ ইউনিক মেসেজিং টিয়ার** লাগে। নতুন হ্যাকাথন অ্যাকাউন্টে এটা থাকে না—তাই পাবলিক ইনবাউন্ড WhatsApp ভয়েস কলটা আর্কিটেকচারে রেডি রেখে স্যান্ডবক্স দিয়ে টেস্ট ফ্লো দেখানো হবে।
+
+### 🚀 প্রোডাকশন স্কেল-আপ পথ (হ্যাকাথনের পর)
+- **BTRC-লাইসেন্সড `096xx` IPTSP raw SIP trunk** (ট্রেড লাইসেন্স ছাড়াই ব্যক্তিগত NID-এ ১টি লাইন নেওয়া যায়; প্রোডাকশনে মাল্টি-চ্যানেল কর্পোরেট প্ল্যান) + **Asterisk PBX (`PJSIP` + `ARI`/`AudioSocket`)** একটি Linux VPS-এ (Oracle Cloud Always Free *2 OCPU / 12 GB RAM* বা লোকাল BDIX VPS ~৳৬০০–১,২০০/মাস)।
+- চাইলে `**21*096XXXXXXXX#` কল ফরওয়ার্ডিং দিয়ে একটি পরিচিত `017/018/019` সিম নম্বর সামনে রাখা যায় (যদিও ফরওয়ার্ডিংয়ে সিমের টাকা কাটে ও ১টি কলই সীমা—তাই সরাসরি `096xx` DID-ই সেরা)।
+- একই Asterisk-এ **Meta WhatsApp SIP (`port 5061`, TLS/SRTP, `client.sip.fbclientcerts.com`)** যুক্ত হবে।
+
+---
+
+## ৪. সিস্টেম আর্কিটেকচার ডায়াগ্রাম
+
+### ৪.১ হ্যাকাথন ৳০ তারবিহীন আর্কিটেকচার
+
+```mermaid
+flowchart TB
+    subgraph Users["ব্যবহারকারী (লাইভ ডেমো)"]
+        FP["বাটন / ফিচার ফোন (আসল GSM কল)"]
+        SP["স্মার্টফোন (Web Voice ব্রাউজার)"]
+        WA["WhatsApp ইউজার (Cloud API Text/Voice Note)"]
+    end
+
+    subgraph LaptopBridge["Windows 11 ল্যাপটপ (স্থানীয় ব্রিজ — ৳০)"]
+        AND["Android রিসিভার ফোন (Auto-Answer)"]
+        BT["Bluetooth HFP (Phone Link) + VB-Cable"]
+        ADB["Wireless ADB (Caller ID + RINGING/OFFHOOK/IDLE)"]
+        PY["Python Audio Bridge (Silero VAD + PCM/WebSocket)"]
+        LOCALAI["ঐচ্ছিক: TinyASR / MMS-CTG (লোকাল বা Colab GPU)"]
+    end
+
+    subgraph RenderFree["Render Free (512 MB RAM, 0.1 CPU — ৳০)"]
+        API["FastAPI Backend + WebSocket Hub"]
+        SAFE["Rule-Based Red-Flag Safety Engine"]
+        RAG["Verified Medical Knowledge Base (RAG)"]
+        LLM["LLM Orchestrator (Gemini Flash / Groq Free)"]
+        TTS["TTS Router (Piper BN / MMS-TTS-CTG*)"]
+        STATE["Session Manager (In-Memory / Upstash Redis Free)"]
+        DASH["Live Operations Dashboard (পাবলিক লিংক)"]
+    end
+
+    FP -- "GSM SIM কল" --> AND
+    AND <-- "তারবিহীন অডিও" --> BT
+    AND -. "Wi-Fi কল স্টেট + নম্বর" .-> ADB
+    BT <--> PY
+    ADB --> PY
+    PY <-- "WebSocket (wss://)" --> API
+    PY -. "ঐচ্ছিক ভারী মডেল" .-> LOCALAI
+
+    SP <-- "WebSocket (wss://) / TinyASR WASM" --> API
+    WA -- "Official Meta Webhook" --> API
+
+    API <--> STATE
+    API --> SAFE
+    SAFE --> RAG --> LLM --> TTS --> API
+    STATE -- "Live Events WS" --> DASH
+```
+
+*\*নোট: `mms-tts-ctg` ও `mms-tts-ben`-এর লাইসেন্স `CC-BY-NC 4.0`—শুধু নন-কমার্শিয়াল হ্যাকাথন/রিসার্চের জন্য।*
+
+### ৪.২ প্রোডাকশন স্কেল-আপ আর্কিটেকচার (হ্যাকাথনের পর)
+
+```mermaid
+flowchart LR
+    FP["Feature Phone"] --> MNO["GP / Robi / BL / TT"]
+    SP["Smartphone Cellular"] --> MNO
+    MNO --> IPTSP["BTRC-Licensed 096xx IPTSP"]
+    WA["WhatsApp Calling API"] --> META["Meta SIP TLS/SRTP (5061)"]
+
+    IPTSP -- "SIP/RTP (UDP)" --> AST["Asterisk PBX (Linux VPS)"]
+    META -- "SIP TLS/SRTP" --> AST
+    AST -- "ARI + AudioSocket (16kHz PCM)" --> CORE["FastAPI AI Engine + Workers"]
+    CORE <--> REDIS["Redis (Sessions + Pub/Sub)"]
+    CORE <--> PG["PostgreSQL (Consented Logs)"]
+    REDIS --> DASH["Operations Dashboard"]
+```
+
+---
+
+## ৫. ১০০% ফ্রি AI টেকনোলজি স্ট্যাক
+
+| লেয়ার | প্রাথমিক ফ্রি চয়েস | ব্যাকআপ / বিকল্প | RAM / হার্ডওয়্যার | লাইসেন্স ও গুরুত্বপূর্ণ নোট |
+|---|---|---|---|---|
+| **STT — বাংলা ও ইংরেজি** | **[`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr)** (`models/bn.tzf.gz`) | **Groq Whisper** (API ফ্রি টিয়ার) বা **Faster-Whisper** | **~30–38 MiB ডাউনলোড, ~46 MB RAM!** (CPU-তে চলে; ব্রাউজারে **WASM**!) | **Apache 2.0** ✅। সাথে Silero VAD, `tinylid` (~4 MB), punctuation বিল্ট-ইন। Rust/C API (`tinyasr.h`) হওয়ায় Python থেকে CLI/`ctypes` দিয়ে কল করতে হবে। Render Free-তে CPU `0.1` হওয়ায় গতি টেস্ট করতে হবে। |
+| **STT — চাটগাঁইয়া (`ctg`)** | **বেঞ্চমার্ক করে বাছাই করব:**<br>1. `facebook/mms-1b-all` (`ctg` adapter)<br>2. `bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium`<br>3. `kazalbrur/Bangla-asr-fastconformer-116m-dialects` | `TinyASR (bn)` + চাটগাঁইয়া টেক্সট নরমালাইজার | GPU ভালো (ল্যাপটপ/Colab T4 ফ্রি) — **Render Free-তে না!** | MMS = **CC-BY-NC 4.0** (হ্যাকাথন OK)। আগে ২০–৩০টা আসল ফোন-কল চাটগাঁইয়া ক্লিপে WER মাপব! |
+| **VAD / Turn Detection** | **Silero VAD** (TinyASR-এ বিল্ট-ইন বা আলাদা ONNX) | Energy-based fallback | অতি হালকা (<20 MB) | MIT। Turn-based শুরু (`600–800 ms` নীরবতা = কথা শেষ)। |
+| **LLM (ট্রিজে + উত্তর)** | **Google AI Studio — Gemini Flash Free Tier** | **Groq Free Tier** (Llama 3.x / Qwen3) বা লোকাল **Ollama** | Cloud API (0 RAM) | ফ্রি টিয়ারে রেট লিমিট থাকে (বিশেষ করে Groq-এ দৈনিক লিমিট সীমিত), তাই ফলব্যাক চেইন রাখব। **আসল রোগীর ব্যক্তিগত তথ্য ফ্রি API-তে পাঠাব না!** |
+| **TTS — বাংলা** | **Piper TTS (Bengali medium)** | `facebook/mms-tts-ben` (হ্যাকাথন) | CPU-তে রিয়েল-টাইম, হালকা | **Piper engine = MIT** (কমার্শিয়াল-ফ্রেন্ডলি ✅)। `edge-tts` (`bn-BD-NabanitaNeural`) শুনতে ভালো কিন্তু অফিসিয়াল নয়—কমার্শিয়াল ব্যবহারের অনুমতি নেই। |
+| **TTS — চাটগাঁইয়া (`ctg`)** | **`facebook/mms-tts-ctg`** | Standard Bangla (Piper) দিয়ে উত্তর | হালকা CPU / Colab GPU | **CC-BY-NC 4.0** — নন-কমার্শিয়াল হ্যাকাথন ডেমোর জন্য ফ্রি; কমার্শিয়ালে রিপ্লেস করতে হবে। |
+| **Session & DB (Free)** | **In-Memory (ডেমো)** + **Render Free PostgreSQL** | **Upstash Redis Free** + **Neon/Supabase Postgres Free** | Cloud Free | Render Free Postgres **৩০ দিন পর এক্সপায়ার হয়** (+১৪ দিন গ্রেস পিরিয়ড)। |
+
+---
+
+## ৬. চাটগাঁইয়া ভাষা সাপোর্ট স্ট্র্যাটেজি
+
+আমাদের হাতে থাকা `Chittagonian.xlsx` / `Sylheti.xlsx` ফাইলটি **শুধু টেক্সট ডেটাসেট** (অডিও নয়)—তাই এটা দিয়ে সরাসরি অ্যাকুস্টিক ASR ট্রেন করা যাবে না। বাস্তবসম্মত পরিকল্পনা:
+
+1. **শব্দকোষ ও নরমালাইজেশন ম্যাপ তৈরি:** Excel ডেটাসেট + আমাদের নেটিভ স্পিকারের যাচাই দিয়ে চাটগাঁইয়া স্বাস্থ্য-সম্পর্কিত শব্দ/বাক্য (জ্বর, কাশি, বুক ব্যথা, শ্বাসকষ্ট, ডায়রিয়া, মাথা ঘোরা, অজ্ঞান হওয়া) → প্রমিত বাংলা ও ইংরেজি ক্লিনিক্যাল টার্মে ম্যাপ করা।
+2. **Dialect-Aware Red-Flag ও Intent Classifier:** চাটগাঁইয়া/বাংলা/ইংরেজি কীওয়ার্ড + হালকা টেক্সট ক্লাসিফায়ার (Colab ফ্রি GPU বা CPU-তে মিনিটেই ট্রেন হবে)।
+3. **আগে বিদ্যমান মডেল বেঞ্চমার্ক (কোনো ফাইন-টিউনিংয়ের আগে):**
+   - ২০–৩০টি আসল ফোন-কল/8 kHz কোয়ালিটির চাটগাঁইয়া ক্লিপ রেকর্ড করা।
+   - `facebook/mms-1b-all` (`ctg`), `bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium`, `kazalbrur/Bangla-asr-fastconformer-116m-dialects`, ও `TinyASR (bn)`-এর অ্যাকিউরেসি তুলনা করা।
+4. **পাবলিক স্পিচ ডেটাসেট (পরবর্তী ধাপের জন্য):** Mendeley Data Chittagonian speech corpus (~8,004 স্যাম্পল) এবং Hugging Face `AsifZaman1912/ChatgaiyyaBench`।
+5. **ফাইন-টিউনিং (শুধু পাইপলাইন স্থির হওয়ার পর):** Kaggle/Colab ফ্রি T4 GPU-তে নেটিভ স্পিকারের ১০০–৩০০টি ৮ kHz অডিও ক্লিপ দিয়ে **`TinyASR` (`train/finetune.sh`)** বা **Whisper-small LoRA** ফাইন-টিউন।
+
+---
+
+## ৭. হেলথকেয়ার সেফটি ও ৩-লেভেল ট্রিজে আর্কিটেকচার
+
+**কঠোর নিয়ম:**
+- কলের প্রথম ৩ সেকেন্ডে পরিষ্কার ঘোষণা: *"আমি হ্যালো ডাক্তার AI স্বাস্থ্য তথ্য সহায়ক—আমি ডাক্তার নই এবং ওষুধ প্রেসক্রাইব করি না।"*
+- **Hybrid Pipeline (শুধু LLM নয়!):**
+  1. **Deterministic Red-Flag Rule Engine (<1 ms, LLM-এর আগে)** — জরুরি লক্ষণ দেখলেই সরাসরি পূর্ব-যাচাইকৃত Level 3 নির্দেশনা!
+  2. **Symptom/Intent Extractor** (JSON: `symptoms`, `duration`, `age_group`, `severity`, `red_flags`)
+  3. **Curated Medical RAG** (শুধু WHO / DGHS Bangladesh প্রাইমারি কেয়ার নির্দেশিকা)
+  4. **Constrained LLM** (সর্বোচ্চ ১–২টি ছোট সহজ বাক্য, ডায়াগনোসিস/ডোজ নিষিদ্ধ)
+  5. **Output Safety Filter** (`mg`, `ml`, প্রেসক্রিপশন ড্রাগ/ডোজ প্যাটার্ন ব্লক)
+
+| ট্রিজে লেভেল | উদাহরণ লক্ষণ | AI-এর কাজ | ড্যাশবোর্ড অ্যাকশন |
+|---|---|---|---|
+| **Level 1 — প্রাথমিক পরামর্শ** | হালকা জ্বর, সাধারণ সর্দি, মৃদু মাথাব্যথা | বিশ্রাম, পর্যাপ্ত পানি/ORS (প্রযোজ্য ক্ষেত্রে), লক্ষণ পর্যবেক্ষণ | সবুজ ব্যাজ (`LOW`) |
+| **Level 2 — ডাক্তারের পরামর্শ জরুরি** | ৩ দিনের বেশি জ্বর, তীব্র কাশি, মাঝারি ব্যথা, গর্ভাবস্থা/শিশু/বয়স্ক ঝুঁকি | নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্স / লাইসেন্সড ডাক্তার / **16263 (Shastho Batayon)**-এ যোগাযোগের পরামর্শ | হলুদ ব্যাজ (`MEDIUM`) |
+| **Level 3 — জরুরি / ইমার্জেন্সি** | শ্বাসকষ্ট, বুক ব্যথা, অজ্ঞান হওয়া, স্ট্রোকের লক্ষণ, তীব্র অ্যালার্জি, অতিরিক্ত রক্তক্ষরণ | তাৎক্ষণিক প্রশ্ন থামিয়ে শান্তভাবে প্রাথমিক সতর্কতা + **এখনি `999` বা `16263`-এ কল করার নির্দেশ** | **লাল অ্যালার্ট + সাউন্ড + হিউম্যান কলব্যাক কিউ (`EMERGENCY`)** |
+
+> **API সত্যতা:** বাংলাদেশে **`999` (National Emergency Service)** এবং **`16263` (Shastho Batayon — DGHS MIS / Synesis IT)**-এর কোনো পাবলিক API নেই। তাই ডেমোতে কখনো অটো-ডিসপ্যাচ API দাবি করা হবে না; ভয়েস অ্যাডভাইজরি ও ড্যাশবোর্ড রেড অ্যালার্ট দেখানো হবে।
+
+---
+
+## ৮. লাইভ অপারেশনস ড্যাশবোর্ড (হ্যাকাথন UI)
+
+প্রতিটি কল/সেশন স্বাধীন কার্ড হিসেবে দেখাবে:
+- সেশন ID ও **কল চ্যানেল** (`Feature Phone`, `Smartphone Web`, `WhatsApp`)
+- **মাস্কড Caller ID** (যেমন `+88017****1234` — প্রাইভেসির জন্য পুরো নম্বর লুকানো)
+- **শনাক্তকৃত ভাষা/উপভাষা** (`বাংলা`, `চাটগাঁইয়া`, `English`)
+- **লাইভ ট্রান্সক্রিপ্ট** ও **AI-এর উত্তর**
+- **ট্রিজে রিস্ক লেভেল** (`Level 1` / `Level 2` / `Level 3`)
+- **কলের সময়কাল (Duration)**
+- **এস্কেলেশন / ডাক্তার হ্যান্ডঅফ / ইমার্জেন্সি অ্যালার্ট স্ট্যাটাস**
+- **কল হিস্ট্রি ও সেশন ডিটেইলস** (সকল চ্যানেল একসাথে)
+
+---
+
+## ৯. প্রস্তাবিত রিপোজিটরি ফোল্ডার স্ট্রাকচার
+
+```text
+HelloDakter/
+├── README.md                  # প্রজেক্ট পরিচিতি ও কুইক স্টার্ট
+├── IDEA_PLAN.md               # এই বিস্তারিত পরিকল্পনা ডকুমেন্ট
+├── docs/                      # রিসার্চ নোট, ডায়াগ্রাম, ডেমো স্ক্রিপ্ট
+├── backend/                   # Render Free-উপযোগী হালকা FastAPI ব্যাকএন্ড
+│   ├── app/
+│   │   ├── main.py            # FastAPI + WebSocket এন্ডপয়েন্ট
+│   │   ├── config.py          # env ভ্যারিয়েবল ও ফ্রি API কনফিগ
+│   │   ├── sessions.py        # সেশন আইসোলেশন ও ইভেন্ট ব্রডকাস্ট
+│   │   ├── safety/            # Red-flag রুল ইঞ্জিন + আউটপুট গার্ড (bn/ctg/en)
+│   │   ├── rag/               # যাচাইকৃত WHO/DGHS প্রাইমারি কেয়ার স্নিপেট
+│   │   ├── ai/                # LLM (Gemini/Groq fallback), STT ও TTS রাউটার
+│   │   └── webhooks/          # অফিসিয়াল Meta WhatsApp Cloud API হ্যান্ডলার
+│   ├── requirements.txt
+│   └── render.yaml            # Render Free ডেপ্লয় কনফিগ
+├── phone-bridge/              # Windows 11 তারবিহীন ল্যাপটপ ব্রিজ (৳০)
+│   ├── adb_watcher.py         # Wireless ADB → Caller ID + RINGING/OFFHOOK/IDLE
+│   ├── audio_bridge.py        # Bluetooth HFP + VB-Cable ↔ WebSocket (wss://)
+│   └── requirements.txt
+├── dashboard/                 # Live Operations Dashboard + Web Voice টেস্ট UI
+├── dialects/                  # চাটগাঁইয়া গ্লসারি, বেঞ্চমার্ক স্ক্রিপ্ট ও ম্যাপিং
+└── infra/production-asterisk/ # (হ্যাকাথন পরবর্তী) Asterisk PJSIP/ARI/WhatsApp TLS
+```
+
+---
+
+## ১০. হ্যাকাথন লাইভ ডেমো স্ক্রিপ্ট (বিচারকদের সামনে)
+
+1. **প্রস্তুতি (ডেমোর ২ মিনিট আগে):** Render Free সার্ভিসকে পিং করে জাগিয়ে রাখা (১৫ min sleep এড়াতে); Android ফোন Bluetooth + Phone Link + Wireless ADB + Auto-Answer অন; VB-Cable রেডি।
+2. **ডেমো ১ — আসল বাটন ফোন (চাটগাঁইয়া):**
+   - বিচারক সাধারণ বাটন ফোন থেকে Android ফোনের সিমে কল দেবেন → অটো-রিসিভ → **ড্যাশবোর্ডে আসল (মাস্কড) Caller ID ও `Feature Phone` কার্ড খুলে যাবে!**
+   - বিচারক চাটগাঁইয়া/বাংলায় লক্ষণ বলবেন (যেমন জ্বর বা বুক ব্যথা) → AI বাংলা/চাটগাঁইয়ায় নিরাপদ ট্রিজে উত্তর দেবে → বুক ব্যথা বললে সাথে সাথে **Level 3 লাল ইমার্জেন্সি অ্যালার্ট** ও `999`/`16263` পরামর্শ!
+3. **ডেমো ২ — একসাথে ২য় কল (স্মার্টফোন ব্রাউজার):**
+   - প্রথম কল চলাকালীনই আরেকজন বিচারক স্মার্টফোনে **Web Voice লিংক** খুলে ইংরেজিতে মাথাব্যথা নিয়ে কথা বলবেন → **ড্যাশবোর্ডে ২টি আলাদা স্বাধীন সেশন লাইভ দেখাবে!**
+4. **ডেমো ৩ — WhatsApp ইন্টিগ্রেশন:**
+   - অফিসিয়াল Meta Cloud API টেস্ট নম্বর থেকে **WhatsApp ভয়েস নোট/টেক্সট** পাঠিয়ে দেখাবেন একই AI ইঞ্জিন ও একই ড্যাশবোর্ডে সেশন ৩ আসছে।
+5. **সৎ কারিগরি ব্যাখ্যা (১০ সেকেন্ডে):** মাল্টি-কল GSM-এর জন্য প্রোডাকশনে BTRC-লাইসেন্সড `096xx` IPTSP + Asterisk এবং ≥2,000-টিয়ার WABA হলে WhatsApp SIP `5061` যুক্ত হবে।
+
+---
+
+## ১১. ধাপে ধাপে বাস্তবায়ন রোডম্যাপ
+
+### Phase 0 — তারবিহীন ফোন হার্ডওয়্যার যাচাই (দিন ১) *(কোনো কোড না)*
+- [ ] Windows 11 **Phone Link + Bluetooth**-এ Android ফোন পেয়ার করে বাটন ফোন থেকে রিয়েল কল টেস্ট
+- [ ] ফ্রি **VB-Cable** ইনস্টল করে অডিও ইন/আউট ডিভাইস চেক
+- [ ] Google **Platform Tools (`adb`)** ডাউনলোড করে Android **Wireless Debugging** দিয়ে Caller ID ও `RINGING/OFFHOOK/IDLE` চেক
+- [ ] Android-এ Auto-Answer (বিল্ট-ইন বা **MacroDroid**) সেটআপ
+
+### Phase 1 — রিয়েল টু-ওয়ে ফোন অডিও ব্রিজ (দিন ২–৩)
+- [ ] `phone-bridge/adb_watcher.py` — কল স্টেট ও Caller ID ডিটেক্ট
+- [ ] `phone-bridge/audio_bridge.py` — VB-Cable থেকে অডিও ধরে ইকো-ব্যাক টেস্ট (আসল বাটন ফোনে স্পষ্ট শোনা যাচ্ছে কি না নিশ্চিত!)
+- [ ] `chittagonian_dataset/` Excel ফাইল রিপোতে এনে কলাম/ডাটা চেক
+
+### Phase 2 — FastAPI ব্যাকএন্ড + Render Free ডেপ্লয় (দিন ৩–৫)
+- [ ] WebSocket অডিও হাব ও সেশন আইসোলেশন
+- [ ] **TinyASR (`bn`)** + **Groq Whisper** + **Piper TTS (`bn`)** যুক্ত করে পুরো STT → Echo → TTS পাইপলাইন টেস্ট (<3 সেকেন্ড টার্গেট)
+- [ ] Render Free-তে ডেপ্লয় করে ল্যাপটপ ব্রিজ থেকে `wss://` কানেকশন যাচাই
+
+### Phase 3 — হেলথকেয়ার সেফটি, RAG ও চাটগাঁইয়া (দিন ৬–৮)
+- [ ] Level 1/2/3 deterministic Red-Flag ইঞ্জিন (`bn`, `ctg`, `en`)
+- [ ] WHO/DGHS প্রাইমারি কেয়ার স্নিপেট ও Gemini Flash + Groq ফলব্যাক LLM
+- [ ] ২০–৩০ আসল ফোন-কল চাটগাঁইয়া ক্লিপে `TinyASR (bn)` vs `MMS-1b-all (ctg)` vs `bengaliAI Whisper` বেঞ্চমার্ক
+- [ ] আউটপুট ডোজ/ডায়াগনোসিস ব্লকার গার্ড
+
+### Phase 4 — Operations Dashboard + Web Voice + WhatsApp টেস্ট (দিন ৯–১১)
+- [ ] Live Operations Dashboard (মাল্টি-সেশন, লাল ইমার্জেন্সি অ্যালার্ট, মাস্কড Caller ID)
+- [ ] স্মার্টফোন ব্রাউজার Web Voice UI (Session 2)
+- [ ] Meta Cloud API Test Webhook — Text/Voice Note (Session 3)
+
+### Phase 5 — ফুল রিহার্সাল ও ব্যাকআপ প্ল্যান (দিন ১২+)
+- [ ] GP, Robi, Banglalink—একাধিক সিমে রিয়েল কল টেস্ট
+- [ ] Bluetooth বনাম Speakerphone ব্যাকআপ টেস্ট
+- [ ] API রেট লিমিট ফেল হলে ফলব্যাক চেইন পরীক্ষা
+- [ ] জাজদের জন্য ২–৩ মিনিটের টাইট ডেমো স্ক্রিপ্ট রিহার্সাল
+
+---
+
+## ১২. রিস্ক রেজিস্টার (ঝুঁকি ও সমাধান)
+
+| # | ঝুঁকি | গুরুত্ব | সমাধান / ব্যাকআপ |
+|---|---|---|---|
+| ১ | **Bluetooth HFP অডিও ড্রপ / ইকো (Windows 11)** | উচ্চ | আগে বাসায় ভলিউম টিউন ও VB-Cable টেস্ট; ব্যাকআপ হিসেবে Speakerphone acoustic coupling (বা সম্ভব হলে ৳২৫০–৪০০ TRRS ক্যাবল)। |
+| ২ | **Render Free ১৫ min Sleep / 512 MB RAM OOM** | উচ্চ | ডেমোর আগে পিং করে জাগানো; ভারী মডেল (Whisper/MMS) কখনো Render-এ লোড না করা—শুধু হালকা TinyASR বা Cloud API। |
+| ৩ | **Groq / Gemini ফ্রি রেট লিমিট শেষ হওয়া** | উচ্চ | মাল্টি-প্রোভাইডার ফলব্যাক (`Gemini → Groq → cached safe script`) এবং ডেমোর সময় অপ্রয়োজনীয় টেস্ট কল বন্ধ রাখা। |
+| ৪ | **চাটগাঁইয়া ৮ kHz ফোন অডিও ভুল শোনা** | উচ্চ | আসল ক্লিপে ৩টি মডেল বেঞ্চমার্ক + *"আপনি কি জ্বরের কথা বলছেন?"* ধরনের কনফার্মেশন প্রশ্ন + প্রমিত বাংলায় সুইচ অপশন। |
+| ৫ | **মেডিকেল হ্যালুসিনেশন / জরুরি লক্ষণ মিস** | **সর্বোচ্চ** | LLM-এর আগেই deterministic Red-Flag চেকার; কিউরেটেড RAG; ডোজ/প্রেসক্রিপশন আউটপুট ফিল্টার। |
+| ৬ | **রোগীর প্রাইভেসি / ফ্রি API ডেটা পলিসি** | উচ্চ | কলের শুরুতে কনসেন্ট/ডিসক্লেইমার; ড্যাশবোর্ডে নম্বর মাস্কিং; হ্যাকাথন ডেমোতে আসল রোগীর PII না পাঠানো। |
+| ৭ | **WhatsApp ≥২,০০০ টিয়ার লিমিট** | মাঝারি | অফিসিয়াল Cloud API স্যান্ডবক্স Text/Voice Note দিয়ে Session 3 দেখানো এবং প্রোডাকশন SIP `5061` প্ল্যান খোলাখুলি ব্যাখ্যা করা। |
+| ৮ | **BTRC আইনি ঝুঁকি (GoIP/SIM Box)** | **সর্বোচ্চ** | কখনোই GSM gateway/SIM box ব্যবহার না করা; প্রোডাকশনে শুধু লাইসেন্সড `096xx` IPTSP ব্যবহার করা। |
+| ৯ | **Python 3.14-এ কিছু অডিও/ML প্যাকেজের হুইল না থাকা** | মাঝারি | দরকার হলে আলাদা **Python 3.11/3.12** ভার্চুয়াল এনভায়রনমেন্ট (`venv`) ব্যবহার করা। |
+| ১০ | **Non-commercial মডেল লাইসেন্স (`mms-tts-ctg`, `edge-tts`)** | মাঝারি | হ্যাকাথনে শুধু নন-কমার্শিয়াল রিসার্চ হিসেবে `mms-tts-ctg`; কমার্শিয়াল লঞ্চের আগে Piper (MIT) বা পেইড Azure AI Speech-এ সুইচ। |
+
+---
+
+## ১৩. টিমের পরের immediate কাজ (এখনই শুরু করার মতো)
+
+1. **Phone Link + Bluetooth** দিয়ে Android ফোন ল্যাপটপে পেয়ার করে বাটন ফোন থেকে ১টি আসল কল টেস্ট করুন।
+2. **VB-Cable** ইনস্টল করুন।
+3. আপনার **`chittagonian_dataset/`** ফোল্ডারের অবস্থান নিশ্চিত করুন।
+4. উপরের ৩টি রেডি হলেই আমরা **Phase 1 (`phone-bridge/`)** দিয়ে কোডিং শুরু করব!
+
+---
+
+## ১৪. রেফারেন্স সোর্স ও যাচাইকৃত লিংক
+
+- **TinyASR (Telegram):** [GitHub](https://github.com/dkaraush/tinyasr) · [Hugging Face](https://huggingface.co/TelegramMessenger/TinyASR)
+- **Meta MMS (Chittagonian):** [`facebook/mms-tts-ctg`](https://huggingface.co/facebook/mms-tts-ctg) · [`facebook/mms-1b-all`](https://huggingface.co/facebook/mms-1b-all)
+- **Regional Bangla ASR:** [`bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium`](https://huggingface.co/bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium) · [`AsifZaman1912/ChatgaiyyaBench`](https://huggingface.co/datasets/AsifZaman1912/ChatgaiyyaBench) · [Mendeley Chittagonian Corpus](https://data.mendeley.com)
+- **Piper TTS:** [PiperHub](https://piperhub.org)
+- **Meta WhatsApp Business Calling API:** [Meta Developers](https://developers.facebook.com)
+- **Render Limitations:** [Render Docs](https://render.com)
+- **Bangladesh Telecom / Emergency:** [BTRC](https://www.btrc.gov.bd) · [DGHS 16263](https://dghs.gov.bd) · [BTCL](https://www.btcl.gov.bd) · [Link3](https://www.link3.net) · [Amber IT](https://www.amberit.com.bd)
