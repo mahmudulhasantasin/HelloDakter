@@ -41,5 +41,9 @@ Out of scope: native VoIP app, Telegram/Messenger/IMO, unofficial WhatsApp bots,
 - **AI verified live:** `GEMINI_API_KEY` in `.env` (gitignored). Note `gemini-2.5-flash` returned 404 for this key; default set to **`gemini-3.1-flash-lite-preview`** (fallback `gemini-3-flash-preview` → `gemini-flash-lite-latest`). Live E2E PASS: BN `2461 ms`, CTG `1935.5 ms`, medication refusal PASS.
 - **Local TTS verified:** `bn_BD-google-medium.onnx` copied to `data/models/piper-bn/` (gitignored), `piper-tts` installed in Python 3.14; synthesized 496 KB WAV.
 - **Frontend (`frontend/`):** React 19 + TypeScript + Vite + Tailwind CSS v4 (`/` Landing, `/call` guest Web Voice+Text+Piper TTS, `/dashboard` protected live Ops WS, `/history` audit & transcript, `/profile`, `/login`, `/register`). `tsc -b && vite build` PASS (0 errors).
-- **Still pending (physical / next phases):** `phone-bridge/` (awaiting Android BT HFP pairing + VB-Cable + Wireless ADB), Colab GPU benchmark of `MMS-1b-all (ctg)` vs `bengaliAI Whisper` on `data/chittagonian-corpus/`, Git commit/push of new `backend/` + `frontend/` code, Meta WABA ≥2000 tier for live WA calling.
+- **CTG voice stack verified (2027-01-02, Colab T4 + native speaker!):**
+  - ASR WINNER: **`bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium`** (`CER = 0.2830`, `RTF = 0.205×`) beats `facebook/mms-1b-all (ctg)` (`CER = 0.3776`, `RTF = 0.047×`) and generic `faster-whisper small (bn)` (`CER ≈ 1.01`).
+  - TTS APPROVED: **`facebook/mms-tts-ctg`** (CC-BY-NC 4.0) — native-ear approved when digits/acronyms are spelled out in Bangla (`prepare_text_for_tts()`).
+  - Notebook saved in `dialects/colab_ctg_asr_benchmark.ipynb`.
+- **Still pending (physical / next phases):** `phone-bridge/` (awaiting Android BT HFP pairing + VB-Cable + Wireless ADB), live Colab/GPU inference hook for `bengaliAI` Whisper + `mms-tts-ctg`, Meta WABA ≥2000 tier for live WA calling.
 - Auto context setup: `AGENTS.md` + `opencode.json` + `.serena/memories/`. Dataset strategy & caveats: `mem:datasets`.

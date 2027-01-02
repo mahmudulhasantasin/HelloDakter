@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.ai.orchestrator import run_triage_turn
-from app.ai.safety import DISCLAIMER_TEXT
+from app.ai.safety import DISCLAIMER_TEXT, prepare_text_for_tts
 from app.ai.tts import synthesize_wav
 from app.api.deps import get_current_user, get_optional_user
 from app.core.logging import logger, mask_phone
@@ -317,7 +317,8 @@ def generate_tts(payload: TTSRequest):
             detail="Local Piper voice is Bengali (bn); use browser speech synthesis for English.",
         )
     try:
-        wav_bytes = synthesize_wav(payload.text)
+        spoken_text = prepare_text_for_tts(payload.text, payload.language)
+        wav_bytes = synthesize_wav(spoken_text)
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

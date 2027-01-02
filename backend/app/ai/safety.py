@@ -220,13 +220,24 @@ def get_emergency_script(language: str, red_flags: list[str]) -> str:
         )
     if language == "ctg":
         return (
-            "এই লক্ষণগুলা মারাত্মক বিপজ্জনক অইতে পারে। দেরি ন গরি এখনি 999 বা 16263 নম্বরে কল গরন, "
+            "বুকত বা শ্বাসর এই লক্ষণগুলা মারাত্মক অইতে পারে। দেরি ন গরি এখনি 999 বা 16263 নম্বরে কল গরন, "
             "নইলে কাছের হাসপাতালের জরুরি বিভাগে লই যান। একলা ন থাকবেন।"
         )
     return (
         "এই লক্ষণগুলো জরুরি স্বাস্থ্যঝুঁকির ইঙ্গিত হতে পারে। দেরি না করে এখনি 999 অথবা 16263 (স্বাস্থ্য বাতায়ন) নম্বরে কল করুন, "
         "কিংবা দ্রুত নিকটস্থ হাসপাতালের জরুরি বিভাগে যান। সম্ভব হলে পাশে কাউকে রাখুন।"
     )
+
+
+def prepare_text_for_tts(text: str, language: str = "bn") -> str:
+    """Spell out helpline numbers in Bangla words so VITS/Piper TTS pronounces them cleanly."""
+    if language == "en":
+        return text
+    out = text
+    out = out.replace("16263", "এক ছয় দুই ছয় তিন").replace("১৬২৬৩", "এক ছয় দুই ছয় তিন")
+    out = out.replace("999", "নয় নয় নয়").replace("৯৯৯", "নয় নয় নয়")
+    out = out.replace("AI", "এ আই")
+    return out
 
 
 def get_safe_medication_refusal(language: str) -> str:
