@@ -32,19 +32,21 @@
 
 ## ২. আমাদের বর্তমান রিসোর্স ও সীমাবদ্ধতা (হ্যাকাথন ৳০ বাজেট)
 
-### যা আমাদের হাতে আছে (যাচাইকৃত)
-- **ল্যাপটপ:** Windows 11, **`Intel(R) Wireless Bluetooth(R)` (OK ✅)**, `Python 3.14.4` *(ML/অডিও লাইব্রেরির হুইল না মিললে আলাদা Python 3.11/3.12 venv ব্যবহার করা হবে)*
-- **ফোন:** ১টি Android স্মার্টফোন + ১টি সাধারণ বাটন/ফিচার ফোন
-- **সিম:** Grameenphone, Robi, Banglalink, Teletalk
-- **সফটওয়্যার দক্ষতা:** Python, FastAPI, Small LLMs, AI Agents, RAG, ML
-- **ফ্রি হোস্টিং টার্গেট:** Render Free (Dashboard ও FastAPI ব্যাকএন্ডের জন্য)
+### যা আমাদের হাতে আছে (মেশিনে যাচাইকৃত ✅)
+- **ল্যাপটপ:** Windows 11, **`Intel(R) Wireless Bluetooth(R)` (OK ✅)**, Phone Link installed ✅, **`Python 3.14.4`** ✅
+- **যাচাইকৃত Python প্যাকেজ (`cp314` wheel PASS):** `FastAPI`, `uvicorn`, `onnxruntime`, `websockets`, `sounddevice`, **`PyAudioWPatch`**, **`piper-tts`**
+- **অডিও ক্যাপচার গুরুত্ত্বপূর্ণ ফাইন্ডিং:** **`sounddevice` দিয়ে WASAPI loopback FAIL**, কিন্তু **`PyAudioWPatch` দিয়ে PASS** (`RMS 0.144`)! → **`phone-bridge/`-এ কলারের HFP অডিও ধরতে অবশ্যই `PyAudioWPatch` ব্যবহার করব।**
+- **বাংলা TTS প্রমাণিত:** `piper-tts` (`bn_BD-google-medium`) লোকালে কাজ করেছে (`"আসসালামু আলাইকুম। আমি হ্যালো ডাক্তার।"` → `3.07s` WAV ✅)
+- **টুলস ও নেটওয়ার্ক:** **`adb` v37.0.3** (Google platform-tools) কাজ করছে ✅ · Groq ও Gemini এন্ডপয়েন্ট reachable (`401/403` key ছাড়া) ✅ · TinyASR `bn.tzf.gz` (`34.2 MB`) Hugging Face-এ আছে ✅
+- **ফোন ও সিম:** ১টি Android স্মার্টফোন + ১টি সাধারণ বাটন/ফিচার ফোন · GP, Robi, Banglalink, Teletalk
 
-### যা আমাদের কাছে **নেই** (এবং কিনব না)
-- ❌ কোনো 3.5mm অডিও ক্যাবল / TRRS স্প্লিটার নেই
-- ❌ কোনো USB GSM Modem / GoIP / SIM Gateway নেই
-- ❌ কোনো পেইড SIP ট্রাঙ্ক বা পেইড API ক্রেডিট নেই
-- ❌ `adb` এখনো ইনস্টল করা নেই *(পরে Google-এর ফ্রি Platform Tools থেকে নিয়ে **Wireless ADB** ব্যবহার করা হবে)*
-- ❌ Virtual Audio Cable এখনো ইনস্টল করা নেই *(ফ্রি **VB-Cable** ব্যবহার করা হবে)*
+### যা এখনো ব্লকড / বাকি আছে
+- ❌ কোনো 3.5mm অডিও ক্যাবল / TRRS স্প্লিটার নেই · কোনো USB GSM Modem / GoIP নেই · কোনো পেইড API নেই
+- ⏳ **Bluetooth HFP ফোন পেয়ারিং হয়নি** (এখন শুধু পুরনো disconnected headset লিস্টে) ও **Wireless Debugging** অন হয়নি (`adb devices` empty)
+- ⏳ **VB-Cable** ইনস্টল করা হয়নি (Phase 0-তে করতে হবে)
+- ⏳ **TinyASR Windows binary নেই:** GitHub release 404 এবং মেশিনে Rust/`cargo` নেই — তাই Phase 1A-তে দ্রুত **Groq Whisper (ফ্রি API)** ব্যবহার করা হবে (এবং ব্রাউজারে TinyASR WASM বা পরে Rust build অপশনাল থাকবে)
+- ⏳ **Gemini / Groq ফ্রি API Key** এখনো `.env`-এ নেই
+- ⏳ **`Chittagonian.xlsx`** ফাইলটি Desktop/Downloads/Documents-এ পাওয়া যায়নি (লোকেশন নিশ্চিত করতে হবে)
 
 ---
 
@@ -152,11 +154,11 @@ flowchart LR
 
 | লেয়ার | প্রাথমিক ফ্রি চয়েস | ব্যাকআপ / বিকল্প | RAM / হার্ডওয়্যার | লাইসেন্স ও গুরুত্বপূর্ণ নোট |
 |---|---|---|---|---|
-| **STT — বাংলা ও ইংরেজি** | **[`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr)** (`models/bn.tzf.gz`) | **Groq Whisper** (API ফ্রি টিয়ার) বা **Faster-Whisper** | **~30–38 MiB ডাউনলোড, ~46 MB RAM!** (CPU-তে চলে; ব্রাউজারে **WASM**!) | **Apache 2.0** ✅। সাথে Silero VAD, `tinylid` (~4 MB), punctuation বিল্ট-ইন। Rust/C API (`tinyasr.h`) হওয়ায় Python থেকে CLI/`ctypes` দিয়ে কল করতে হবে। Render Free-তে CPU `0.1` হওয়ায় গতি টেস্ট করতে হবে। |
+| **STT — বাংলা ও ইংরেজি** | **Groq Whisper** (ফ্রি API — Phase 1A দ্রুত শুরু!) | **[`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr)** (`bn.tzf.gz`, 34.2 MB) / **Faster-Whisper** | Cloud API (0 RAM) · TinyASR ~46 MB RAM | **যাচাইকৃত:** TinyASR-এর কোনো prebuilt Windows binary release নেই (404) ও মেশিনে Rust/`cargo` নেই। তাই Phase 1A-তে **Groq Whisper** দিয়ে শুরু করব; আর Web `/call`-এ **TinyASR WASM** বা পরে Rust build অপশনাল থাকবে। |
 | **STT — চাটগাঁইয়া (`ctg`)** | **বেঞ্চমার্ক করে বাছাই করব:**<br>1. `facebook/mms-1b-all` (`ctg` adapter)<br>2. `bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium`<br>3. `kazalbrur/Bangla-asr-fastconformer-116m-dialects` | `TinyASR (bn)` + চাটগাঁইয়া টেক্সট নরমালাইজার | GPU ভালো (ল্যাপটপ/Colab T4 ফ্রি) — **Render Free-তে না!** | MMS = **CC-BY-NC 4.0** (হ্যাকাথন OK)। আগে ২০–৩০টা আসল ফোন-কল চাটগাঁইয়া ক্লিপে WER মাপব! |
 | **VAD / Turn Detection** | **Silero VAD** (TinyASR-এ বিল্ট-ইন বা আলাদা ONNX) | Energy-based fallback | অতি হালকা (<20 MB) | MIT। Turn-based শুরু (`600–800 ms` নীরবতা = কথা শেষ)। |
 | **LLM (ট্রিজে + উত্তর)** | **Google AI Studio — Gemini Flash Free Tier** | **Groq Free Tier** (Llama 3.x / Qwen3) বা লোকাল **Ollama** | Cloud API (0 RAM) | ফ্রি টিয়ারে রেট লিমিট থাকে (বিশেষ করে Groq-এ দৈনিক লিমিট সীমিত), তাই ফলব্যাক চেইন রাখব। **আসল রোগীর ব্যক্তিগত তথ্য ফ্রি API-তে পাঠাব না!** |
-| **TTS — বাংলা** | **Piper TTS (Bengali medium)** | `facebook/mms-tts-ben` (হ্যাকাথন) | CPU-তে রিয়েল-টাইম, হালকা | **Piper engine = MIT** (কমার্শিয়াল-ফ্রেন্ডলি ✅)। `edge-tts` (`bn-BD-NabanitaNeural`) শুনতে ভালো কিন্তু অফিসিয়াল নয়—কমার্শিয়াল ব্যবহারের অনুমতি নেই। |
+| **TTS — বাংলা** | **Piper TTS (`bn_BD-google-medium`)** ✅ *মেশিনে যাচাইকৃত!* | `facebook/mms-tts-ben` (হ্যাকাথন) | CPU-তে রিয়েল-টাইম, `cp314` wheel PASS | **Piper engine = MIT** (কমার্শিয়াল-ফ্রেন্ডলি ✅)। `"আসসালামু আলাইকুম। আমি হ্যালো ডাক্তার।"` → `3.07s` WAV সফল! `edge-tts` কমার্শিয়াল ব্যবহারের অনুমতি নেই। |
 | **TTS — চাটগাঁইয়া (`ctg`)** | **`facebook/mms-tts-ctg`** | Standard Bangla (Piper) দিয়ে উত্তর | হালকা CPU / Colab GPU | **CC-BY-NC 4.0** — নন-কমার্শিয়াল হ্যাকাথন ডেমোর জন্য ফ্রি; কমার্শিয়ালে রিপ্লেস করতে হবে। |
 | **Session & DB (Free)** | **In-Memory (ডেমো)** + **Render Free PostgreSQL** | **Upstash Redis Free** + **Neon/Supabase Postgres Free** | Cloud Free | Render Free Postgres **৩০ দিন পর এক্সপায়ার হয়** (+১৪ দিন গ্রেস পিরিয়ড)। |
 
