@@ -36,9 +36,10 @@ Out of scope: native VoIP app, Telegram/Messenger/IMO, unofficial WhatsApp bots,
 2. Judge smartphone browser → `/call` web voice (same time, separate session)
 3. WhatsApp test number text/voice note → Meta webhook (judges' numbers must be whitelisted as test recipients beforehand)
 
-## Current status (2027-01-02)
-- Planning only. No code in repo yet (README.md + IDEA_PLAN.md only, plus Serena setup).
-- Auto context setup: `AGENTS.md` (Serena workflow directive) + `instructions: [".serena/memories/core.md"]` in `opencode.json` — every new OpenCode session auto-loads this core memory and is instructed to activate Serena + read relevant memories.
-- Machine tests done — see `mem:test_findings_2027-01-02`.
-- Chittagonian Speech Corpus (8,004 WAV + transcripts) downloaded & verified locally under `data/chittagonian-corpus/` (gitignored) — incl. `Chittagonian_translated.xlsx` (Kothon-derived CTG↔BN pairs; usable source for the Phase 1B glossary). Standalone original Chittagonian.xlsx still not in repo. Dataset strategy & caveats: `mem:datasets`.
-- A Chittagonian native speaker is required for glossary/emergency-script verification — not yet on team resources list. Confirm before Phase 1B.
+## Current status (2027-01-02 — Full-Stack MVP Built & Verified!)
+- **Backend (`backend/`):** Modular FastAPI + SQLAlchemy (SQLite local, Postgres-ready) + bcrypt/JWT auth + WebSocket `/ws/ops` + independent AI layer (`safety.py`, `knowledge.py`, `prompts.py`, `providers.py`, `tts.py`, `orchestrator.py`) + official Meta WhatsApp Cloud API webhook. `5/5` unit tests PASS.
+- **AI verified live:** `GEMINI_API_KEY` in `.env` (gitignored). Note `gemini-2.5-flash` returned 404 for this key; default set to **`gemini-3.1-flash-lite-preview`** (fallback `gemini-3-flash-preview` → `gemini-flash-lite-latest`). Live E2E PASS: BN `2461 ms`, CTG `1935.5 ms`, medication refusal PASS.
+- **Local TTS verified:** `bn_BD-google-medium.onnx` copied to `data/models/piper-bn/` (gitignored), `piper-tts` installed in Python 3.14; synthesized 496 KB WAV.
+- **Frontend (`frontend/`):** React 19 + TypeScript + Vite + Tailwind CSS v4 (`/` Landing, `/call` guest Web Voice+Text+Piper TTS, `/dashboard` protected live Ops WS, `/history` audit & transcript, `/profile`, `/login`, `/register`). `tsc -b && vite build` PASS (0 errors).
+- **Still pending (physical / next phases):** `phone-bridge/` (awaiting Android BT HFP pairing + VB-Cable + Wireless ADB), Colab GPU benchmark of `MMS-1b-all (ctg)` vs `bengaliAI Whisper` on `data/chittagonian-corpus/`, Git commit/push of new `backend/` + `frontend/` code, Meta WABA ≥2000 tier for live WA calling.
+- Auto context setup: `AGENTS.md` + `opencode.json` + `.serena/memories/`. Dataset strategy & caveats: `mem:datasets`.
