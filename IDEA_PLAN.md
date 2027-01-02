@@ -189,9 +189,17 @@ flowchart LR
 2. **LLM ফিউ-শট প্রম্পটিং + Dialect-Aware Red-Flag ও Intent Classifier** তৈরি করা (CPU/Colab ফ্রি GPU-তে দ্রুত)।
 3. **নেটিভ স্পিকারের যাচাইসহ সঠিক চাটগাঁইয়া উত্তর টেমপ্লেট** তৈরি করা।
 
-**পরবর্তী ধাপে (Phase 2+/Post-Hackathon) ফাইন-টিউনিং:**
-- **পাবলিক স্পিচ ডেটাসেট:** Mendeley Data Chittagonian speech corpus (~8,004 স্যাম্পল) এবং Hugging Face `AsifZaman1912/ChatgaiyyaBench`।
-- Kaggle/Colab ফ্রি T4 GPU-তে নেটিভ স্পিকারের ১০০–৩০০টি ৮ kHz ফোন-ব্যান্ড অডিও ক্লিপ দিয়ে **`TinyASR` (`train/finetune.sh`)** বা **Whisper-small LoRA** ফাইন-টিউন (শুধু বেঞ্চমার্কড পাইপলাইন চালু হওয়ার পর)।
+**Phase 2+ ফাইন-টিউনিংয়ের dataset strategy (2027-01-02-এ যাচাইকৃত):**
+
+| Resource | কী | License | ভূমিকা | সতর্কতা |
+|---|---|---|---|---|
+| **Chittagonian Speech Corpus (Mendeley `n9xttk45df` v2)** | 8,004 WAV (16 kHz mono, মোট 9.04 ঘণ্টা) + CTG/BN/EN transcript XLSX; train/val/test = 6,403/801/800 | CC BY 4.0 | **প্রধান training + fair evaluation** (test split) | XLSX-এ filename column নাই, তবে mapping যাচাইকৃত: XLSX data row = WAV ID−1 (duration correlation r=0.94, সব 8,004 clip); generic bn Whisper CTG-তে ব্যর্থ (local benchmark CER≈chance) — তাই Colab GPU-তে MMS-ctg বনাম dialect-Whisper benchmark-ই পরের ধাপ। Local copy: `data/chittagonian-corpus/` (gitignore-কৃত, zip sha256 যাচাইসহ download সম্পন্ন) |
+| **BanglaAccento (Mendeley `777wsgjgtm` v6 / GitHub)** | 6,650 manually-verified WAV, 49 native speaker, ৫ dialect, ~6 ঘণ্টা, 16 kHz mono | Mendeley পেজে CC BY 4.0, কিন্তু GitHub policy-তে CC BY-NC + **access-on-request** | Gold-quality **evaluation** (CTG subset) | License/access-এ discrepancy আছে — ব্যবহারের আগে author-এর সাথে confirm করা জরুরি |
+| **BanglaMix (HF `niloycste68/...`)** | 41,499 clips, 15 dialect (Chittagong 2,993 clips ~9.1h), 16 kHz, code-switching | CC BY-NC 4.0 | Extra training data + dialect diversity | **Silver-standard:** transcript Whisper large-v3 + LLM judge দিয়ে তৈরি — Whisper-family model বাছাইয়ে benchmark bias হবে; fairness-এর জন্য Corpus test split primary রাখতে হবে |
+| **ChatgaiyyaBench (HF)** | CTG text benchmark | — | Text-side evaluation | Audio নয় |
+
+- Kaggle/Colab ফ্রি T4 GPU-তে: Corpus দিয়ে benchmark (MMS-ctg vs Whisper vs TinyASR-bn) → সেরা model স্বল্প fine-tune (`TinyASR` `train/finetune.sh` অথবা Whisper-small LoRA) → নেটিভ স্পিকারের ১০০–৩০০টি ৮ kHz ফোন-ব্যান্ড ক্লিপে যাচাই। (শুধু বেঞ্চমার্কড পাইপলাইন চালু হওয়ার পর।)
+- **TTS fine-tuning সতর্কতা:** এই corpus গুলো ASR-এর জন্য ভালো, কিন্তু production-quality TTS voice-এর জন্য speaker identity/clean consistent recording দরকার — Corpus-এ speaker metadata XLSX-এ নাই, তাই আপাতত MMS-TTS-ctg (pre-trained) + native-recorded emergency WAV fallback-ই থাকবে।
 
 ---
 

@@ -1,0 +1,44 @@
+# HelloDakter (ShasthoBondhu AI) — Core Memory
+
+## What this project is
+- AI Healthcare Triage & Guidance Assistant for Bangladesh — NOT a doctor. Never diagnose or prescribe medicine/dosage.
+- Target users: rural/urban people, incl. feature-phone users with zero internet on their side.
+- Full plan: `IDEA_PLAN.md` (repo root) — read it before major work; this memory is a summary, the plan is the source of truth.
+
+## Locked scope — exactly 3 communication channels
+1. Cellular PSTN/GSM call (feature phone + smartphone dialer, same network)
+2. Web Call (browser, `/call` page)
+3. WhatsApp (official Meta Cloud API only)
+Out of scope: native VoIP app, Telegram/Messenger/IMO, unofficial WhatsApp bots, SIM-box/GoIP (illegal in BD under BTRC/NTMC — never use).
+
+## Language focus (USP)
+- Phase 1A: standard Bangla (`bn`) end-to-end first.
+- Phase 1B: Chittagonian (`ctg`) understand + reply in same dialect.
+- English is secondary. Dialect detection must normalize CTG symptoms to bn/en clinical terms BEFORE the safety engine.
+
+## Safety architecture (non-negotiable)
+- First 3 seconds of every call: disclaimer "আমি ডাক্তার নই, ওষুধ প্রেসক্রাইব করি না" (in caller's dialect).
+- Pipeline order: deterministic Red-Flag Rule Engine (BEFORE any LLM) → symptom extraction → curated WHO/DGHS RAG → constrained LLM (max 1–2 short sentences) → output safety filter (block medicine names/dosages).
+- Triage levels: L1 primary advice (green), L2 see doctor / 16263 Shastho Batayon (yellow), L3 emergency → tell caller to dial 999 / 16263 immediately (red alert + sound + callback queue).
+- No public API exists for 999/16263 — never claim auto-dispatch; voice advisory + dashboard alert only.
+- Level 3 in CTG: use pre-verified native-speaker recorded scripts, not LLM-generated text.
+
+## Tech stack decisions (hackathon = ৳0 free)
+- STT bn: TinyASR (`bn.tzf.gz`, ~120 MiB RAM) — needs Rust build on Windows (no prebuilt binary).
+- STT ctg: benchmark MMS-1b-all (ctg adapter) vs bengaliAI Whisper-medium vs FastConformer on 20–30 real 8kHz clips. Heavy models run on laptop/Colab, NEVER Render Free.
+- LLM: Gemini Flash free → Groq free fallback. Never send real patient PII to free APIs.
+- TTS bn: Piper `bn_BD-google-medium` (MIT engine). TTS ctg: `facebook/mms-tts-ctg` (CC-BY-NC 4.0 — hackathon/research only).
+- Backend: FastAPI + WebSocket. Render Free = 512 MB RAM, 0.1 CPU, sleeps after 15 min, no UDP — cannot host Asterisk/SIP/heavy models. See test_findings memory: prefer local laptop backend for demo, Render only for dashboard/WhatsApp webhook.
+- Production path (post-hackathon): BTRC-licensed 096xx IPTSP + Asterisk (PJSIP/ARI) on Linux VPS; WhatsApp Business Calling API needs WABA ≥2000 unique/day tier — not available to new accounts, sandbox text/voice-note demo only for now.
+
+## Hackathon demo (3 sessions on one dashboard)
+1. Feature phone → Android phone SIM (auto-answer) → Bluetooth HFP + VB-Cable bridge → laptop Python → AI
+2. Judge smartphone browser → `/call` web voice (same time, separate session)
+3. WhatsApp test number text/voice note → Meta webhook (judges' numbers must be whitelisted as test recipients beforehand)
+
+## Current status (2027-01-02)
+- Planning only. No code in repo yet (README.md + IDEA_PLAN.md only, plus Serena setup).
+- Auto context setup: `AGENTS.md` (Serena workflow directive) + `instructions: [".serena/memories/core.md"]` in `opencode.json` — every new OpenCode session auto-loads this core memory and is instructed to activate Serena + read relevant memories.
+- Machine tests done — see `mem:test_findings_2027-01-02`.
+- Chittagonian Speech Corpus (8,004 WAV + transcripts) downloaded & verified locally under `data/chittagonian-corpus/` (gitignored) — incl. `Chittagonian_translated.xlsx` (Kothon-derived CTG↔BN pairs; usable source for the Phase 1B glossary). Standalone original Chittagonian.xlsx still not in repo. Dataset strategy & caveats: `mem:datasets`.
+- A Chittagonian native speaker is required for glossary/emergency-script verification — not yet on team resources list. Confirm before Phase 1B.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [".serena/memories/core.md"],
+  "mcp": {
+    "servers": {
+      "serena": {
+        "type": "local",
+        "codemode": false,
+        "command": [
+          "C:\\Users\\tasin\\.local\\bin\\serena.exe",
+          "start-mcp-server",
+          "--context",
+          "opencode",
+          "--project-from-cwd"
+        ],
+        "timeout": {
+          "startup": 120000
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Downloaded datasets & models — never commit (large binaries)
+data/
+
+# Local env / secrets
+.env
+venv/
+.venv/
+__pycache__/
