@@ -1,4 +1,4 @@
-# HelloDakter (ShasthoBondhu AI)
+# HelloDakter
 
 A safety-first, multilingual AI healthcare triage & guidance platform for Bangladesh supporting **Standard Bangla (`bn`)**, **Chittagonian (`ctg`, beta)**, and **English (`en`)** across three locked channels: **Cellular GSM/PSTN**, **Web Voice (`/call`)**, and **Official Meta WhatsApp Cloud API**.
 

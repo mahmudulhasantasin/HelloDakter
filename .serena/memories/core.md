@@ -1,4 +1,4 @@
-# HelloDakter (ShasthoBondhu AI) — Core Memory
+# HelloDakter — Core Memory
 
 ## What this project is
 - AI Healthcare Triage & Guidance Assistant for Bangladesh — NOT a doctor. Never diagnose or prescribe medicine/dosage.

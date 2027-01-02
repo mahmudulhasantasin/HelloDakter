@@ -23,7 +23,7 @@ app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
     description=(
-        "HelloDakter (ShasthoBondhu AI) — Multilingual AI Healthcare Triage & Guidance Assistant API. "
+        "HelloDakter — Multilingual AI Healthcare Triage & Guidance Assistant API. "
         "NOT a doctor; provides safety-first triage across Cellular, Web, and official WhatsApp Cloud API channels."
     ),
     lifespan=lifespan,

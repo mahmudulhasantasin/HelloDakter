@@ -39,7 +39,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
             <div className="leading-tight">
               <div className="font-bold text-slate-900 tracking-tight">HelloDakter</div>
-              <div className="text-[11px] text-teal-700 font-medium bangla">স্বাস্থ্যবন্ধু AI</div>
+              <div className="text-[11px] text-teal-700 font-medium bangla">হ্যালো ডাক্তার AI</div>
             </div>
           </Link>
 
@@ -127,7 +127,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>HelloDakter (ShasthoBondhu AI) — Multilingual Triage Assistant for Bangladesh</span>
+          <span>HelloDakter — Multilingual Triage Assistant for Bangladesh</span>
           <span>Not a replacement for a licensed physician · Emergency: 999 / 16263</span>
         </div>
       </footer>
