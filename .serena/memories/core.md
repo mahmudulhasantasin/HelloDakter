@@ -45,5 +45,6 @@ Out of scope: native VoIP app, Telegram/Messenger/IMO, unofficial WhatsApp bots,
   - ASR WINNER: **`bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium`** (`CER = 0.2830`, `RTF = 0.205×`) beats `facebook/mms-1b-all (ctg)` (`CER = 0.3776`, `RTF = 0.047×`) and generic `faster-whisper small (bn)` (`CER ≈ 1.01`).
   - TTS APPROVED: **`facebook/mms-tts-ctg`** (CC-BY-NC 4.0) — native-ear approved when digits/acronyms are spelled out in Bangla (`prepare_text_for_tts()`).
   - Notebook saved in `dialects/colab_ctg_asr_benchmark.ipynb`.
-- **Still pending (physical / next phases):** `phone-bridge/` (awaiting Android BT HFP pairing + VB-Cable + Wireless ADB), live Colab/GPU inference hook for `bengaliAI` Whisper + `mms-tts-ctg`, Meta WABA ≥2000 tier for live WA calling.
+- **VB-Cable INSTALLED & VERIFIED (2027-01-02):** `CABLE Input`, `CABLE Output`, `CABLE In 16ch` all `OK` alongside `Realtek(R) Audio`. Ready for wireless Bluetooth HFP phone bridge.
+- **Still pending (next session):** Pair Android phone via Bluetooth + Phone Link & enable Wireless Debugging (`adb`), build `phone-bridge/` (`PyAudioWPatch` + `adb` watcher), live demo test of backend+frontend, Meta WABA ≥2000 tier for live WA calling.
 - Auto context setup: `AGENTS.md` + `opencode.json` + `.serena/memories/`. Dataset strategy & caveats: `mem:datasets`.
